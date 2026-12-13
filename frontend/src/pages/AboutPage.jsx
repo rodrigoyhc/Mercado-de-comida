@@ -20,8 +20,8 @@ export default function AboutPage() {
           <h2>Zonas participantes</h2>
           <p>
             Reunimos locales de Torreón, Gómez Palacio, Lerdo, Centro y
-            Alameda, abarcando tacos, gorditas y lonches, botanas, parrilla,
-            mariscos y postres.
+            Alameda, abarcando tacos, gorditas, botanas, mariscos, postres,
+            lonches, nieve y quesadillas.
           </p>
         </article>
 

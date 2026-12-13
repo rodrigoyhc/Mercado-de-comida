@@ -8,11 +8,13 @@ export const ZONAS = [
 
 export const TIPOS = [
   'Tacos',
-  'Gorditas y Lonches',
+  'Gorditas',
   'Botanas',
-  'Parrilla',
   'Mariscos',
   'Postres',
+  'Lonches',
+  'Nieve',
+  'Quesadillas',
 ];
 
 export const DEFAULT_HORARIO = 'No definido';

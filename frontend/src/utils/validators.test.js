@@ -55,6 +55,38 @@ describe('validators', () => {
     });
 
     expect(valid).toEqual({});
+
+    expect(
+      validatePuestoForm({
+        nombre: 'Quesadillas Doña Mary',
+        platilloTipico: 'Quesadilla de rajas',
+        zona: 'Centro',
+        tipo: 'Quesadillas',
+        descripcion: 'Tortillas hechas a mano',
+        imagenUrl: '',
+      })
+    ).toEqual({});
+
+    expect(
+      validatePuestoForm({
+        nombre: 'Nevería La Plaza',
+        platilloTipico: 'Nieve de garrafa',
+        zona: 'Alameda',
+        tipo: 'Nieve',
+        descripcion: 'Sabores naturales',
+        imagenUrl: '',
+      })
+    ).toEqual({});
+
+    const removedType = validatePuestoForm({
+      nombre: 'Asador Norte',
+      platilloTipico: 'Corte',
+      zona: 'Torreón',
+      tipo: 'Parrilla',
+      descripcion: 'Al carbón',
+      imagenUrl: '',
+    });
+    expect(removedType.tipo).toBeDefined();
   });
 
   it('valida formularios de login y registro', () => {
