@@ -1,5 +1,21 @@
 import Puesto from '../models/Puesto.js';
 
+export function subirImagenLocalPuesto(req, res) {
+    if (!req.file) {
+        return res.status(400).json({ message: 'No se envió ninguna imagen.' });
+    }
+
+    const relativeUrl = `/uploads/puestos/${req.file.filename}`;
+    const publicUrl = `${req.protocol}://${req.get('host')}${relativeUrl}`;
+
+    return res.status(201).json({
+        url: relativeUrl,
+        publicUrl,
+        originalName: req.file.originalname,
+        size: req.file.size,
+    });
+}
+
 export async function listar(req, res, next) {
     try{
         const filtro = {};
