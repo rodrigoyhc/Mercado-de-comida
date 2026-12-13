@@ -29,8 +29,6 @@ function readStoredSession() {
 }
 
 export function AuthProvider({ children }) {
-  // TODO(security): Siguiendo informacion2.txt, el JWT se persiste en localStorage porque el backend
-  // entrega el token en el cuerpo JSON. En producción migrar a cookies HttpOnly; Secure; SameSite=Lax.
   const [session, setSession] = useState(() => readStoredSession());
 
   const loginSession = useCallback((authResponse) => {

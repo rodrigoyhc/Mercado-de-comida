@@ -15,9 +15,13 @@ describe('validators', () => {
     expect(getSafeImageSrc('javascript:alert(1)')).toBe('');
   });
 
-  it('acepta URLs https, localhost http y data URLs jpeg/png/webp', () => {
+  it('acepta URLs https, localhost http, orígenes en allow-list y data URLs jpeg/png/webp', () => {
     expect(isSafeImageUrl('https://ejemplo.com/foto.jpg')).toBe(true);
     expect(isSafeImageUrl('http://127.0.0.1:3000/foto.png')).toBe(true);
+    expect(isSafeImageUrl('http://203.0.113.10/foto.jpg')).toBe(false);
+    expect(
+      isSafeImageUrl('http://203.0.113.10/foto.jpg', ['http://203.0.113.10'])
+    ).toBe(true);
     expect(isSafeImageUrl('data:image/jpeg;base64,/9j/4AAQSkZJRg==')).toBe(true);
     expect(getSafeImageSrc(' https://ejemplo.com/foto.jpg ')).toBe(
       'https://ejemplo.com/foto.jpg'

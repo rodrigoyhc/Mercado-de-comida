@@ -1,9 +1,10 @@
 import axios from 'axios';
-
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+import { ENV } from '../config/env.js';
 
 const axiosClient = axios.create({
-  baseURL: API_BASE,
+  baseURL: ENV.API_URL,
+  timeout: ENV.API_TIMEOUT_MS,
+  withCredentials: ENV.API_WITH_CREDENTIALS,
   headers: {
     'Content-Type': 'application/json',
   },

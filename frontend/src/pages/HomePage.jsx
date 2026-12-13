@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import heroPlaceholderImg from '../assets/hero-placeholder.svg';
+import heroPlaceholderImg from '../assets/Taquero.png';
 import SearchBar from '../components/SearchBar.jsx';
 import {
   ArrowRightIcon,

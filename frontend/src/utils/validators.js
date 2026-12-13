@@ -1,4 +1,5 @@
 import { ZONAS, TIPOS } from '../config/catalogos.js';
+import { ENV } from '../config/env.js';
 
 const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024;
@@ -7,9 +8,9 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Verifica si una URL de imagen es segura para renderizar en atributos <img src>.
- * Permite HTTPS, HTTP local de desarrollo y Data URLs exclusivamente rasterizados (jpeg/png/webp).
+ * Permite HTTPS, HTTP local de desarrollo, orígenes explícitos en ENV y Data URLs rasterizados (jpeg/png/webp).
  */
-export function isSafeImageUrl(rawUrl) {
+export function isSafeImageUrl(rawUrl, extraAllowedOrigins = ENV.ALLOWED_IMAGE_ORIGINS) {
   if (!rawUrl || !rawUrl.trim()) return true;
   const trimmed = rawUrl.trim();
 
@@ -22,7 +23,9 @@ export function isSafeImageUrl(rawUrl) {
     if (parsed.protocol === 'https:') return true;
     if (
       parsed.protocol === 'http:' &&
-      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+      (parsed.hostname === 'localhost' ||
+        parsed.hostname === '127.0.0.1' ||
+        extraAllowedOrigins.includes(parsed.origin))
     ) {
       return true;
     }

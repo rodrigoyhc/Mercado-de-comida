@@ -58,8 +58,8 @@
   display: inline-flex;
   align-items: center;
   height: 46px;
-  padding: 0 0.6rem;
-  background-color: var(--color-surface);
+  padding: 0 0.0rem;
+  /* background-color: var(--color-surface); */
   color: var(--color-text);
   font-family: var(--font-logo);
   font-weight: 500;
@@ -91,9 +91,9 @@
   justify-content: center;
   width: 52px;
   height: 46px;
-  background-color: var(--color-surface);
+  /* background-color: var(--color-surface); */
   color: var(--color-text);
-  border-radius: var(--radius-metro);
+  /* border-radius: var(--radius-metro); */
 }
 
 .header-login-link:hover .header-login-box {

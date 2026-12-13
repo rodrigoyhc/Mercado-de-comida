@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import logoImg from '../assets/logo.png';
+import { ENV } from '../config/env.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { LoginIcon, LogoutIcon, PlusIcon } from './icons/Icons.jsx';
 
@@ -9,11 +10,11 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <Link to="/" className="brand-link" aria-label="QUESTA Inicio">
+        <Link to="/" className="brand-link" aria-label={`${ENV.APP_NAME} Inicio`}>
           <span className="brand-logo-wrap">
-            <img src={logoImg} alt="Logo QUESTA" className="brand-logo-img" />
+            <img src={logoImg} alt={`Logo ${ENV.APP_NAME}`} className="brand-logo-img" />
           </span>
-          <span className="brand-wordmark">QUESTA</span>
+          <span className="brand-wordmark">{ENV.APP_NAME}</span>
         </Link>
 
         {isAuthenticated ? (
@@ -22,10 +23,10 @@ export default function Header() {
               <span>signed as:</span>
               <span className="header-user-name">{user?.username}</span>
             </div>
-            <Link to="/puestos/nuevo" className="header-tile-btn">
+            {/* <Link to="/puestos/nuevo" className="header-tile-btn">
               <PlusIcon size={16} />
               <span>Puesto</span>
-            </Link>
+            </Link> */}
             <button
               type="button"
               onClick={logout}

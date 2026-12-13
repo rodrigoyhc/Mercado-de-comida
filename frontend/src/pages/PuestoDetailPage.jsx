@@ -82,15 +82,15 @@ export default function PuestoDetailPage() {
   return (
     <article className="detail-page">
       <div className="detail-back-row">
-        <Link to="/puestos" className="metro-btn metro-btn--outline">
+        {/* <Link to="/puestos" className="metro-btn metro-btn--outline">
           <BackIcon size={16} />
           <span>Volver al catálogo</span>
-        </Link>
+        </Link> */}
 
-        <Link to="/puestos/nuevo" className="metro-btn metro-btn--primary">
+        {/* <Link to="/puestos/nuevo" className="metro-btn metro-btn--primary">
           <PlusIcon size={16} />
           <span>Registrar puesto</span>
-        </Link>
+        </Link> */}
       </div>
 
       <h1 className="detail-title">{puesto.nombre}</h1>
@@ -136,6 +136,10 @@ export default function PuestoDetailPage() {
           <p className="detail-description">{puesto.descripcion}</p>
         </div>
       </div>
+      <Link to="/puestos" className="metro-btn metro-btn--outline">
+        <BackIcon size={16} />
+        <span>Volver al catálogo</span>
+      </Link>
 
       {isAdmin && (
         <section className="admin-actions-tile" aria-label="Acciones de administrador">
