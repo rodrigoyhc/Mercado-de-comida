@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 export const ZONAS = ['Torreón', 'Gómez Palacio', 'Lerdo', 'Centro', 'Alameda'];
-export const TIPOS = ['Tacos', 'Gorditas y Lonches', 'Botanas', 'Parrilla', 'Mariscos', 'Postres'];
+export const TIPOS = ['Tacos', 'Gorditas', 'Botanas', 'Mariscos', 'Postres', 'Lonches', 'Nieve', 'Quesadillas'];
 
 const puestoSchema = new mongoose.Schema(
     {
