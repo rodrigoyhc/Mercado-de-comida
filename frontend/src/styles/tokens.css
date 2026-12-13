@@ -1,0 +1,44 @@
+:root {
+  /* Paleta Metro QUESTA */
+  --color-primary: #F86C39;
+  --color-primary-dark: #DC5423;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F4F4F4;
+  --color-surface-subtle: #FAFAFA;
+  --color-search-green: #00C853;
+  --color-search-green-dark: #00A844;
+  --color-action-green: #5CD673;
+  --color-action-green-hover: #46C05D;
+  --color-cancel: #757575;
+  --color-cancel-dark: #5C5C5C;
+  --color-danger: #D32F2F;
+  --color-danger-dark: #B71C1C;
+  --color-divider: #C9C3C1;
+  --color-border: #767676;
+  --color-border-light: #DCDCDC;
+  --color-text: #1A1A1A;
+  --color-text-muted: #555555;
+  --color-text-inverse: #FFFFFF;
+
+  /* Tipografías */
+  --font-logo: 'Playfair Display', Georgia, serif;
+  --font-puesto: 'Libre Baskerville', Georgia, serif;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Geometría Metro */
+  --radius-metro: 2px;
+  --radius-card: 4px;
+  --radius-pill: 999px;
+
+  /* Espaciado */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Ancho máximo */
+  --container-max: 1120px;
+}

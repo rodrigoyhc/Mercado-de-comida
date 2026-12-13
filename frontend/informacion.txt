@@ -1,0 +1,811 @@
+Renderizado Condicional
+El renderizado condicional te permite mostrar u ocultar la interfaz basado en el estado. Puedes usar ternarios, && lógico, o retornos tempranos para expresar condiciones de manera clara.
+
+Patrones:
+
+Operador ternario: Bueno para opciones binarias.
+
+jsx
+
+{sesionIniciada ? <Dashboard /> : <IniciarSesion />}
+AND lógico: Bueno para elementos opcionales.
+
+jsx
+
+{items.length > 0 && <ListaItems items={items} />}
+Cláusula de guardia / retorno temprano: Úsalo dentro de componentes para manejar estados de carga/error de manera limpia.
+
+jsx
+
+if (cargando) return <Spinner />;
+if (error) return <MensajeError />;
+return <ContenidoPrincipal />;
+Componentes conmutados (switching): Cuando múltiples estados controlan la vista, prefiere patrones de switch o pequeños enums de estado sobre ternarios anidados.
+
+Ejemplo: Componente Modal controlado por estado
+
+jsx
+
+function App() {
+  const [abierto, setAbierto] = useState(false);
+
+  return (
+    <div>
+      <button onClick={() => setAbierto(true)}>Abrir</button>
+      {abierto && (
+        <div className="modal">
+          <p>Contenido del modal</p>
+          <button onClick={() => setAbierto(false)}>Cerrar</button>
+        </div>
+      )}
+    </div>
+  );
+}
+Nota de accesibilidad:
+
+Cuando renderices condicionalmente cosas como modales, asegura el manejo del foco y la accesibilidad del teclado. Por ejemplo, mueve el foco dentro del modal cuando se abre y restaura el foco cuando se cierra.
+
+Evita anti-patrones comunes:
+
+Incrustar lógica pesada en JSX: Mueve la lógica fuera del JSX para mantener el marcado legible.
+Ternarios profundamente anidados: Usa variables auxiliares o componentes para mantener el código mantenible.
+Mostrar ambas vistas y alternar visibilidad con CSS: Prefiere agregar/remover nodos en lugar de ocultar con CSS si el DOM no debería estar presente (ej. formularios que se reinician al cerrar).
+Listas, Keys y Renderizado de Datos Dinámicos
+Renderizar colecciones es una de las tareas más comunes en React. Usa Array.map() para producir listas de elementos, y siempre proporciona una prop key estable para ayudar al algoritmo de reconciliación de React.
+
+Ejemplo básico:
+
+jsx
+
+function ListaCompras({ items }) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.id}>{item.nombre}</li>
+      ))}
+    </ul>
+  );
+}
+Por qué las keys son importantes:
+
+Las keys ayudan a React a determinar qué elementos cambiaron, fueron agregados o removidos.
+Nunca uses índices como keys a menos que la lista sea estática y nunca se reordene. Cuando los elementos pueden ser agregados, removidos o reordenados, los índices llevan a bugs sutiles.
+Ejemplo demostrando problemas con keys:
+
+Si usas índices como keys e insertas al inicio, los inputs dentro de los elementos de la lista pueden "cambiar" su contenido inesperadamente.
+
+Trabajando con conjuntos de datos dinámicos:
+
+Al renderizar datos del servidor, usa IDs únicos del backend (UUID, ID numérico).
+Para datos temporales del lado del cliente, puedes usar Date.now() o un generador de IDs corto para aplicaciones simples, pero ten cuidado con colisiones en aplicaciones de larga duración.
+Al actualizar listas, usa patrones inmutables: setItems(prev => prev.map(...)) o filter / concat.
+Actualizaciones eficientes con listas grandes:
+
+Virtualiza listas largas usando react-window o react-virtualized para renderizar solo los elementos visibles.
+Evita computar transformaciones pesadas dentro del render; memoriza los resultados si son costosos.
+Ejemplo: lista editable que preserva el estado por elemento
+
+jsx
+
+function ItemEditable({ item, onChange }) {
+  const [texto, setTexto] = useState(item.texto);
+
+  // Sincronizar cuando el padre cambia
+  useEffect(() => setTexto(item.texto), [item.texto]);
+
+  return (
+    <input
+      value={texto}
+      onChange={(e) => {
+        setTexto(e.target.value);
+        onChange(item.id, e.target.value);
+      }}
+    />
+  );
+}
+
+function ListaEditable({ items, onItemChange }) {
+  return (
+    <div>
+      {items.map((item) => (
+        <ItemEditable key={item.id} item={item} onChange={onItemChange} />
+      ))}
+    </div>
+  );
+}
+Aquí, las keys estables aseguran que cada ItemEditable mantenga su estado interno alineado con el elemento correcto incluso si el orden del array cambia.
+
+Consideraciones prácticas:
+
+Cuando necesites renderizar tanto un elemento de lista como su índice, calcula el índice a partir de los datos, no del índice del map, a menos que la lista sea estática.
+Para actualizaciones complejas, considera useReducer para centralizar la lógica de manipulación de listas en acciones nombradas (ADD, REMOVE, TOGGLE) — esto mejora la capacidad de prueba y la legibilidad.
+Los Hooks son la característica que cambió el desarrollo moderno de React. Te permiten expresar la lógica del componente — estado, efectos secundarios, memoización, refs — como funciones componibles en lugar de métodos de ciclo de vida dispersos en componentes de clase. Una vez que entiendes los hooks, tu código se vuelve más predecible, más fácil de probar y mucho más simple de refactorizar.
+
+Esta unidad va más allá de lo básico y explica por qué se introdujeron los hooks, cómo usar los hooks incorporados más importantes de manera segura y efectiva, y cómo crear tus propios hooks personalizados para encapsular comportamiento reutilizable. Para cada concepto obtendrás ejemplos actualizados y listos para copiar (React 18+), explicaciones de errores comunes y notas breves de experiencia del mundo real sobre cuándo usar cada patrón.
+
+Lee los ejemplos en un entorno Vite o CRA. El código usa APIs estándar del navegador y JavaScript moderno (módulos ES, async/await). Cada subsección incluye un ejemplo completo que puedes pegar en src/ y ejecutar inmediatamente
+Nota práctica:
+
+Los hooks no reemplazan pensar en la arquitectura. Facilitan extraer y reutilizar lógica, pero aún necesitas decidir dónde debe vivir el estado y qué pertenece a un hook versus un componente.
+El Hook useEffect y los Efectos Secundarios
+useEffect es cómo los componentes funcionales expresan efectos secundarios: obtención de datos (fetching), suscripciones, manipulación manual del DOM, temporizadores, analíticas, y más. Reemplaza muchos métodos de ciclo de vida de las clases y centraliza la lógica de efectos.
+
+Patrón básico
+
+jsx
+
+import React, { useState, useEffect } from "react";
+
+function Reloj() {
+  const [ahora, setAhora] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = setInterval(() => setAhora(new Date()), 1000);
+    return () => clearInterval(id); // cleanup al desmontar
+  }, []); // array vacío: se ejecuta una vez al montar
+
+  return <div>{ahora.toLocaleTimeString()}</div>;
+}
+Reglas del array de dependencias
+
+[] — se ejecuta una vez al montar, cleanup al desmontar.
+[a, b] — se ejecuta cuando a o b cambian; el cleanup se ejecuta antes de la siguiente invocación del efecto y al desmontar.
+Sin array — se ejecuta después de cada render (rara vez deseado).
+Siempre incluye todo lo que usas dentro del efecto en su array de dependencias: estado, props y funciones. La regla react-hooks/exhaustive-deps de ESLint ayuda a evitar errores. Si omites intencionalmente una dependencia, documenta por qué, y prefiere referencias estables (ver useCallback) en lugar de silenciar el linter.
+
+Ejemplo: Fetch con cancelación (patrón recomendado)
+
+Las peticiones de red pueden terminar después de que el componente se desmonte; aborta la petición para evitar actualizar estado en componentes desmontados.
+
+jsx
+
+import React, { useEffect, useState } from "react";
+
+export default function ListaUsuarios() {
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchUsuarios() {
+      try {
+        setCargando(true);
+        const res = await fetch("https://jsonplaceholder.typicode.com/users", {
+          signal: controller.signal,
+        });
+        const data = await res.json();
+        setUsuarios(data);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          console.error("Error en fetch", err);
+        }
+      } finally {
+        setCargando(false);
+      }
+    }
+
+    fetchUsuarios();
+    return () => controller.abort(); // cancelar al desmontar
+  }, []); // se ejecuta una vez
+
+  if (cargando) return <p>Cargando...</p>;
+
+  return (
+    <ul>
+      {usuarios.map(u => (
+        <li key={u.id}>{u.name}</li>
+      ))}
+    </ul>
+  );
+}
+Evitando errores comunes de useEffect
+
+No hagas fetch en el render ni llames a setState condicionalmente sin dependencias.
+Evita crear funciones/objetos dentro del efecto cuando no sea necesario; si debes hacerlo, acéptalos como dependencias o memoízalos fuera.
+Para efectos complejos (múltiples responsabilidades), divídelos en múltiples llamadas a useEffect con responsabilidades claras.
+
+Memorización con useMemo y useCallback
+ Done
+Completion requirements:
+ Done: View
+Memorización con useMemo y useCallback
+La memoización ayuda a evitar recálculos costosos y re-renderizados innecesarios al reutilizar resultados previos cuando las dependencias no han cambiado.
+
+useMemo
+
+Usa useMemo para memoizar un valor computado.
+
+jsx
+
+import React, { useMemo } from "react";
+
+function ListaCostosa({ items }) {
+  const resultadoCostoso = useMemo(() => {
+    // simular computación pesada
+    return items.filter(Boolean).map((i) => i.toUpperCase());
+  }, [items]); // recalcular solo cuando items cambia
+
+  return (
+    <ul>
+      {resultadoCostoso.map((it, idx) => (
+        <li key={idx}>{it}</li>
+      ))}
+    </ul>
+  );
+}
+useMemo es una optimización de rendimiento; no la uses prematuramente. Mide primero. Si la computación es barata, el costo de memoización puede superar los beneficios.
+
+useCallback
+
+useCallback memoiza una referencia de función. Es útil cuando pasas callbacks a hijos memoizados para prevenir re-renderizados innecesarios.
+
+jsx
+
+import React, { useCallback, useState } from "react";
+
+const Item = React.memo(function Item({ valor, onClick }) {
+  console.log("Render Item:", valor);
+  return <button onClick={() => onClick(valor)}>{valor}</button>;
+});
+
+export default function EjemploCallback() {
+  const [contador, setContador] = useState(0);
+  const items = ["A", "B", "C"];
+
+  const handleClick = useCallback(
+    (val) => {
+      console.log("Click en", val);
+    },
+    [] // referencia estable
+  );
+
+  return (
+    <div>
+      <p>Contador: {contador}</p>
+      <button onClick={() => setContador((c) => c + 1)}>Incrementar</button>
+      <div>
+        {items.map((it) => (
+          <Item key={it} valor={it} onClick={handleClick} />
+        ))}
+      </div>
+    </div>
+  );
+}
+Sin useCallback, handleClick sería una nueva función en cada render y Item (envuelto con React.memo) se re-renderizaría innecesariamente.
+
+Cuándo NO usar memoización
+
+Componentes pequeños que se renderizan rápidamente.
+Cuando las dependencias cambian constantemente, la memoización puede agregar sobrecarga sin beneficios.
+Siempre mide con el profiler si el rendimiento es una preocupación.
+
+useRef y Manejo de Elementos del DOM
+ Done
+Completion requirements:
+ Done: View
+useRef y Manejo de Elementos del DOM
+useRef sirve para dos propósitos comunes:
+
+Acceder a elementos del DOM de manera imperativa.
+Mantener valores mutables que persisten entre renders sin desencadenar re-renderizados.
+Refs del DOM
+
+Usa ref para enfocar un input o medir tamaño.
+
+jsx
+
+import React, { useRef, useEffect } from "react";
+
+function EnfocarInput() {
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  return <input ref={inputRef} placeholder="Input con foco automático" />;
+}
+Contenedor mutable (similar a una propiedad de instancia)
+
+Almacena un valor que no afecta el renderizado (ej. valor anterior, id de temporizador).
+
+jsx
+
+import React, { useRef, useState, useEffect } from "react";
+
+function DemoValorAnterior({ valor }) {
+  const prevRef = useRef();
+
+  useEffect(() => {
+    prevRef.current = valor;
+  }, [valor]);
+
+  const prev = prevRef.current;
+
+  return (
+    <div>
+      <p>Actual: {valor}</p>
+      <p>Anterior: {prev ?? "—"}</p>
+    </div>
+  );
+}
+Temporizadores y refs
+
+Las refs son útiles para mantener IDs de temporizadores que necesitan limpiarse al desmontar:
+
+jsx
+
+function Temporizador() {
+  const timerRef = useRef();
+
+  useEffect(() => {
+    timerRef.current = setInterval(() => console.log("tick"), 1000);
+    return () => clearInterval(timerRef.current);
+  }, []);
+
+  return <div>Temporizador ejecutándose — revisa la consola</div>;
+}
+Advertencias:
+
+Mutar ref.current no desencadena renders.
+No uses refs para "escapar" de React para estado que afecta la UI; usa estado en su l
+Creando Hooks Personalizados
+Los hooks personalizados encapsulan y reutilizan lógica entre componentes. Un hook personalizado es simplemente una función cuyo nombre comienza con use y que internamente utiliza hooks.
+
+Ejemplo 1 - useLocalStorage
+
+Un pequeño hook para persistir estado en localStorage.
+
+jsx
+
+import { useState, useEffect } from "react";
+
+export function useLocalStorage(key, initial) {
+  const [state, setState] = useState(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : initial;
+    } catch {
+      return initial;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      // ignorar errores de escritura (ej. cuota excedida)
+    }
+  }, [key, state]);
+
+  return [state, setState];
+}
+Uso:
+
+jsx
+
+function Notas() {
+  const [notas, setNotas] = useLocalStorage("notas", []);
+  // ...
+}
+Ejemplo 2 - useFetch con cancelación
+
+Un hook de fetch reutilizable que maneja carga, datos, errores y cancelación.
+
+jsx
+
+import { useEffect, useState } from "react";
+
+export function useFetch(url, options = {}) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(Boolean(url));
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!url) return;
+
+    const controller = new AbortController();
+    const signal = controller.signal;
+
+    setLoading(true);
+    setError(null);
+
+    async function fetchData() {
+      try {
+        const res = await fetch(url, { ...options, signal });
+        if (!res.ok) throw new Error(`Error ${res.status}: ${res.statusText}`);
+        const json = await res.json();
+        setData(json);
+      } catch (err) {
+        if (err.name !== "AbortError") setError(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
+    return () => controller.abort();
+  }, [url, JSON.stringify(options)]);
+
+  return { data, loading, error };
+}
+Uso:
+
+jsx
+
+function Usuarios() {
+  const { data: users, loading, error } = useFetch(
+    "https://jsonplaceholder.typicode.com/users"
+  );
+
+  if (loading) return <p>Cargando...</p>;
+  if (error) return <p>Error: {error.message}</p>;
+
+  return (
+    <ul>
+      {users.map(u => <li key={u.id}>{u.name}</li>)}
+    </ul>
+  );
+}
+Notas sobre hooks personalizados:
+
+Mantén los hooks enfocados: una responsabilidad por hook.
+Retorna valores simples (estado, setters, helpers) en lugar de componentes.
+Documenta el comportamiento del hook (cleanup, cuándo se re-ejecuta).
+Evita efectos secundarios en el cuerpo del hook; usa useEffect dentro del hook para efectos secundarios.
+Elevando Estado (Lifting State Up)
+Cuando múltiples componentes necesitan acceder a la misma pieza de datos, el enfoque más simple es elevar el estado a su ancestro común más cercano. Elevar el estado mantiene una única fuente de verdad y evita copias inconsistentes del mismo dato.
+
+Por qué elevar el estado
+
+Mantiene los datos consistentes: un dueño, una verdad.
+Más fácil de razonar: los datos fluyen hacia abajo mediante props y los cambios fluyen hacia arriba mediante callbacks.
+Evita duplicación y UI desactualizada.
+Ejemplo: dos componentes — Filtro y Lista — ambos necesitan el mismo texto de filtro
+
+En lugar de que cada uno maneje su propia copia, mantén el estado en App y pásalo hacia abajo.
+
+jsx
+
+// src/App.jsx
+import React, { useState } from "react";
+import Filtro from "./components/Filtro";
+import Lista from "./components/Lista";
+
+export default function App() {
+  const [filtro, setFiltro] = useState('');
+  const items = ['manzana', 'plátano', 'naranja', 'pera'];
+
+  return (
+    <div>
+      <Filtro value={filtro} onChange={setFiltro} />
+      <Lista items={items} filtro={filtro} />
+    </div>
+  );
+}
+Componente Filtro:
+
+jsx
+
+// src/components/Filtro.jsx
+export default function Filtro({ value, onChange }) {
+  return (
+    <input
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder="Filtrar items..."
+    />
+  );
+}
+Componente Lista:
+
+jsx
+
+// src/components/Lista.jsx
+export default function Lista({ items, filtro }) {
+  const filtroLower = filtro.toLowerCase();
+  const visibles = items.filter((i) => i.toLowerCase().includes(filtroLower));
+
+  return (
+    <ul>
+      {visibles.map((it) => (
+        <li key={it}>{it}</li>
+      ))}
+    </ul>
+  );
+}
+Notas prácticas
+
+Eleva solo tan arriba como sea necesario. Elevar al padre común más cercano mantiene los componentes desacoplados.
+Si el ancestro requerido se vuelve muy alto (ej. App), considera usar Context (siguiente sección).
+Elevar el estado funciona mejor para unas pocas piezas de estado; se vuelve difícil de manejar cuando se coordinan muchos dominios a través de muchos componentes.
+La Context API para Estado Global
+Context proporciona una forma de pasar datos a través del árbol de componentes sin necesidad de prop drilling. Es ideal para valores que son "casi globales": tema, usuario autenticado, localización, o un pequeño almacén a nivel de aplicación.
+
+Cuándo usar Context
+
+Los datos son verdaderamente transversales (tema, autenticación).
+Muchos componentes en diferentes niveles necesitan el mismo valor.
+Quieres reducir cadenas de props repetitivas.
+Advertencia: Context no es un sistema de manejo de estado por sí mismo. El uso innecesario de Context para datos altamente dinámicos puede causar problemas de rendimiento porque los consumidores se re-renderizan cuando el valor del contexto cambia.
+
+Ejemplo básico de Context - Tema
+
+jsx
+
+// src/context/TemaContext.jsx
+import React, { createContext, useContext, useState } from "react";
+
+const TemaContext = createContext();
+
+export function TemaProvider({ children }) {
+  const [oscuro, setOscuro] = useState(false);
+  const toggle = () => setOscuro((d) => !d);
+
+  return (
+    <TemaContext.Provider value={{ oscuro, toggle }}>
+      {children}
+    </TemaContext.Provider>
+  );
+}
+
+export function useTema() {
+  return useContext(TemaContext);
+}
+Uso:
+
+jsx
+
+// src/main.jsx
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import { TemaProvider } from "./context/TemaContext";
+
+createRoot(document.getElementById("root")).render(
+  <TemaProvider>
+    <App />
+  </TemaProvider>
+);
+Consumir en un componente:
+
+jsx
+
+// src/components/AlternadorTema.jsx
+import { useTema } from "../context/TemaContext";
+
+export default function AlternadorTema() {
+  const { oscuro, toggle } = useTema();
+  return <button onClick={toggle}>{oscuro ? "Claro" : "Oscuro"}</button>;
+}
+Rendimiento y Context
+
+Cuando el objeto de valor cambia (ej. { oscuro, toggle }), todos los consumidores se re-renderizan. Para reducir el impacto:
+
+Mantén el valor del proveedor estable: memoriza partes del valor.
+Divide contextos por responsabilidad (contexto de tema, contexto de autenticación) en lugar de un solo contexto grande.
+Usa selectores o contextos derivados para limitar los consumidores a las partes relevantes.
+Ejemplo: evitar crear un nuevo objeto en cada render:
+
+jsx
+
+const toggle = useCallback(() => setOscuro((d) => !d), []);
+const value = useMemo(() => ({ oscuro, toggle }), [oscuro, toggle]);
+Context + useReducer
+
+Para estado de aplicación moderadamente complejo, combina Context con useReducer para centralizar las actualizaciones mientras mantienes una API ligera.
+
+jsx
+
+// src/context/ContactosContext.jsx
+import React, { createContext, useContext, useReducer } from "react";
+
+const ContactosContext = createContext();
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "agregar":
+      return [...state, action.payload];
+    case "eliminar":
+      return state.filter(c => c.id !== action.payload);
+    default:
+      return state;
+  }
+}
+
+export function ContactosProvider({ children }) {
+  const [contactos, dispatch] = useReducer(reducer, []);
+
+  return (
+    <ContactosContext.Provider value={{ contactos, dispatch }}>
+      {children}
+    </ContactosContext.Provider>
+  );
+}
+
+export function useContactos() {
+  return useContext(ContactosContext);
+}
+Luego los componentes pueden despachar acciones: dispatch({ type: "agregar", payload: contacto }).
+
+Cuándo NO usar Context
+
+Para actualizaciones de muy alta frecuencia (ej. docenas de actualizaciones de UI por segundo), Context puede causar que demasiados consumidores se re-rendericen. En tales casos, considera estado local, memoización, o una librería de estado optimizada para actualizaciones granulares (Zustand, Jotai).
+Patrón Reducer y useReducer
+Cuando las transiciones de estado son complejas (muchos tipos de acciones, lógica derivada), useReducer proporciona una forma predecible de manejar actualizaciones con una función reductora (reducer) que describe las transiciones de estado.
+
+¿Por qué usar useReducer?
+
+Centraliza las transiciones de estado y las hace explícitas.
+Más fácil de probar la lógica del reducer como funciones puras.
+Útil cuando el siguiente estado depende del estado anterior de maneras complejas.
+Ejemplo simple de useReducer: un formulario con actualizaciones complejas
+
+jsx
+
+import React, { useReducer } from "react";
+
+const initialState = {
+  nombre: '',
+  email: '',
+  enviando: false,
+  error: null
+};
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "cambiar":
+      return { ...state, [action.campo]: action.valor };
+    case "enviar":
+      return { ...state, enviando: true, error: null };
+    case "exito":
+      return { ...initialState }; // reiniciar
+    case "error":
+      return { ...state, enviando: false, error: action.error };
+    default:
+      return state;
+  }
+}
+
+export default function FormularioComplejo() {
+  const [state, dispatch] = useReducer(reducer, initialState);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    dispatch({ type: "enviar" });
+    try {
+      // simular envío
+      await fakeSubmit({ nombre: state.nombre, email: state.email });
+      dispatch({ type: "exito" });
+    } catch (err) {
+      dispatch({ type: "error", error: err.message });
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input
+        value={state.nombre}
+        onChange={(e) => dispatch({ type: "cambiar", campo: "nombre", valor: e.target.value })}
+      />
+      <input
+        value={state.email}
+        onChange={(e) => dispatch({ type: "cambiar", campo: "email", valor: e.target.value })}
+      />
+      <button type="submit" disabled={state.enviando}>Enviar</button>
+      {state.error && <div>{state.error}</div>}
+    </form>
+  );
+}
+useReducer + Context (reducer global)
+
+Combina useReducer con Context para proporcionar un almacén global basado en reducer sin tener que usar librerías externas:
+
+jsx
+
+// src/context/Store.jsx
+import React, { createContext, useContext, useReducer } from "react";
+
+const StoreContext = createContext();
+
+function reducer(state, action) {
+  // manejar acciones de toda la aplicación
+  switch (action.type) {
+    case "AGREGAR_USUARIO":
+      return { ...state, usuarios: [...state.usuarios, action.payload] };
+    case "ELIMINAR_USUARIO":
+      return { ...state, usuarios: state.usuarios.filter(u => u.id !== action.payload) };
+    default:
+      return state;
+  }
+}
+
+export function StoreProvider({ children }) {
+  const [state, dispatch] = useReducer(reducer, { usuarios: [] });
+  return (
+    <StoreContext.Provider value={{ state, dispatch }}>
+      {children}
+    </StoreContext.Provider>
+  );
+}
+
+export function useStore() {
+  return useContext(StoreContext);
+}
+Pruebas de reducers
+
+Debido a que los reducers son funciones puras, son sencillos de probar unitariamente: llama al reducer con estado y acción y verifica el nuevo estado.
+
+jsx
+
+// Ejemplo de prueba
+test('debería agregar un usuario', () => {
+  const initialState = { usuarios: [] };
+  const action = { type: 'AGREGAR_USUARIO', payload: { id: 1, nombre: 'Juan' } };
+  const newState = reducer(initialState, action);
+  expect(newState.usuarios).toHaveLength(1);
+  expect(newState.usuarios[0].nombre).toBe('Juan');
+});
+Errores Comunes en el Manejo de Estado
+Incluso con las herramientas adecuadas, los equipos tropiezan con errores recurrentes. A continuación se presentan los más comunes y cómo evitarlos.
+
+1. Sobre-globalizar el estado
+
+Poner todo en un almacén global o contexto de nivel superior causa re-renderizados innecesarios y acoplamiento. Mantén el estado local de UI local.
+
+Solución: comienza local; eleva o mueve a global solo cuando múltiples componentes independientes necesiten los datos.
+
+2. Re-renderizados excesivos por cambios en el valor del contexto
+
+Pasar un nuevo objeto en cada render hará que todos los consumidores se re-rendericen.
+
+Solución: memoiza los valores del proveedor o divide los contextos por dominio.
+
+3. Prop drilling sin abstracción
+
+Cadenas largas de props son verbosas y propensas a errores.
+
+Solución: eleva el estado al ancestro común más cercano o usa Context apropiadamente; considera hooks personalizados para encapsular lógica.
+
+4. Almacenar datos derivados en el estado
+
+Almacenar valores que pueden ser computados desde el estado existente los hace susceptibles a inconsistencias.
+
+Solución: computa valores derivados durante el render o memoízalos con useMemo.
+
+5. Mutar el estado directamente
+
+Las mutaciones rompen la detección de cambios de React y pueden causar errores sutiles.
+
+Solución: usa siempre actualizaciones inmutables (..., slice, helpers, o Immer/RTK).
+
+6. Usar índices como keys para listas dinámicas
+
+Causa comportamientos extraños en la UI cuando los elementos se reordenan.
+
+Solución: usa IDs únicos estables para las keys.
+
+7. Adopción prematura de librerías globales
+
+Agregar Redox u otras librerías "porque todos las usan" puede agregar complejidad y ralentizar el desarrollo.
+
+Solución: evalúa las necesidades (tamaño del equipo, complejidad de características, requisitos asíncronos) antes de agregar un almacén global.
+
+8. Distribuir responsabilidades entre múltiples stores
+
+Tener múltiples stores no relacionados con responsabilidades superpuestas puede complicar la depuración.
+
+Solución: apunta a una propiedad clara de cada slice de estado y documenta dónde viven ciertos datos.
+
+9. No probar la lógica de reducer o selector
+
+Cuando la lógica de actualización de estado no está probada, las regresiones son más difíciles de detectar.
+
+Solución: escribe pruebas unitarias para reducers y selectores clave.
+
+10. Ignorar la instrumentación de rendimiento
+
+Adivinar dónde están los cuellos de botella sin perfilar a menudo desperdicia esfuerzo.
+
+Solución: usa el perfilador de React DevTools y mide antes de optimizar.

@@ -1,0 +1,377 @@
+openapi: 3.0.3
+info:
+  title: QUESTA API - Mercado de Comida Típica
+  description: >
+    API RESTful para el catálogo y directorio de puestos de comida típica (Proyecto #10).
+    Permite consulta pública filtrada, registro de puestos para usuarios autenticados (JWT)
+    y moderación/eliminación exclusiva para administradores.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000/api
+    description: Servidor de desarrollo local (Node + Express)
+  - url: http://TU_IP_PUBLICA_OCI/api
+    description: Servidor de producción en Oracle Cloud (Nginx Proxy)
+
+tags:
+  - name: Salud
+    description: Verificación de estado del servidor y base de datos
+  - name: Autenticación
+    description: Registro e inicio de sesión con generación de token JWT
+  - name: Puestos
+    description: CRUD y filtrado del catálogo de puestos de comida típica
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Ingresa el token JWT obtenido en /auth/login o /auth/register
+
+  schemas:
+    UserRegisterInput:
+      type: object
+      required:
+        - nombre
+        - username
+        - email
+        - password
+      properties:
+        nombre:
+          type: string
+          example: John Doe
+        username:
+          type: string
+          example: johndoe_laguna
+        email:
+          type: string
+          format: email
+          example: john@ejemplo.mx
+        password:
+          type: string
+          format: password
+          minLength: 6
+          example: "123456"
+
+    UserLoginInput:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: admin@mercado.mx
+        password:
+          type: string
+          format: password
+          example: "123456"
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 6758a1b2c3d4e5f6a7b8c9d0
+            nombre:
+              type: string
+              example: Admin Mercado
+            username:
+              type: string
+              example: admin_questa
+            email:
+              type: string
+              example: admin@mercado.mx
+            role:
+              type: string
+              enum: [user, admin]
+              example: admin
+
+    PuestoInput:
+      type: object
+      required:
+        - nombre
+        - platilloTipico
+        - zona
+        - tipo
+        - descripcion
+      properties:
+        nombre:
+          type: string
+          example: Tacos Don Juan
+        platilloTipico:
+          type: string
+          example: Tacos al pastor con piña
+        zona:
+          type: string
+          enum: [Torreón, Gómez Palacio, Lerdo, Centro, Alameda]
+          example: Torreón
+        tipo:
+          type: string
+          enum: [Tacos, Gorditas y Lonches, Botanas, Parrilla, Mariscos, Postres]
+          example: Tacos
+        horario:
+          type: string
+          example: 8:00 - 20:00
+        descripcion:
+          type: string
+          example: Tradicionales tacos al pastor preparados al momento con salsas de la casa.
+        imagenUrl:
+          type: string
+          format: uri
+          example: https://ejemplo.com/imagenes/tacos-don-juan.jpg
+
+    PuestoResponse:
+      allOf:
+        - $ref: '#/components/schemas/PuestoInput'
+        - type: object
+          properties:
+            _id:
+              type: string
+              example: 6758a9f8e7d6c5b4a3f2e1d0
+            creadoPor:
+              type: string
+              example: 6758a1b2c3d4e5f6a7b8c9d0
+            createdAt:
+              type: string
+              format: date-time
+              example: "2026-12-10T21:30:00.000Z"
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Descripción clara del error ocurrido
+
+paths:
+  /health:
+    get:
+      tags: [Salud]
+      summary: Verificar estado de la API
+      description: Comprueba que el servidor Express esté activo y conectado a MongoDB.
+      responses:
+        '200':
+          description: Servidor operando correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  db:
+                    type: string
+                    example: connected
+
+  /auth/register:
+    post:
+      tags: [Autenticación]
+      summary: Registrar un nuevo usuario
+      description: Crea una cuenta con rol 'user' por defecto y devuelve un token JWT.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegisterInput'
+      responses:
+        '201':
+          description: Usuario registrado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Datos faltantes, correo/usuario duplicado o formato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión
+      description: Valida credenciales y retorna un JWT junto con los datos y rol del usuario.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLoginInput'
+      responses:
+        '200':
+          description: Inicio de sesión exitoso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /puestos:
+    get:
+      tags: [Puestos]
+      summary: Listar puestos de comida típica (con filtros opcionales)
+      description: Obtiene todos los puestos registrados. Permite filtrar por zona, tipo o texto de búsqueda.
+      parameters:
+        - in: query
+          name: zona
+          schema:
+            type: string
+            enum: [Torreón, Gómez Palacio, Lerdo, Centro, Alameda]
+          description: Filtrar puestos por zona o municipio
+        - in: query
+          name: tipo
+          schema:
+            type: string
+            enum: [Tacos, Gorditas y Lonches, Botanas, Parrilla, Mariscos, Postres]
+          description: Filtrar puestos por categoría gastronómica
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Búsqueda por nombre de puesto o platillo típico
+      responses:
+        '200':
+          description: Lista de puestos obtenida correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PuestoResponse'
+
+    post:
+      tags: [Puestos]
+      summary: Registrar un nuevo puesto (Requiere sesión JWT)
+      description: Permite a cualquier usuario autenticado ('user' o 'admin') dar de alta un nuevo puesto.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PuestoInput'
+      responses:
+        '201':
+          description: Puesto creado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PuestoResponse'
+        '400':
+          description: Error de validación (campos obligatorios o catálogo/enum inválido)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Token no proporcionado o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /puestos/{id}:
+    get:
+      tags: [Puestos]
+      summary: Obtener detalle de un puesto por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID único de MongoDB del puesto
+      responses:
+        '200':
+          description: Detalle del puesto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PuestoResponse'
+        '404':
+          description: Puesto no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags: [Puestos]
+      summary: Actualizar un puesto existente (Solo Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID único de MongoDB del puesto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PuestoInput'
+      responses:
+        '200':
+          description: Puesto actualizado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PuestoResponse'
+        '401':
+          description: No autenticado
+        '403':
+          description: Prohibido - Se requiere rol de administrador
+        '404':
+          description: Puesto no encontrado
+
+    delete:
+      tags: [Puestos]
+      summary: Eliminar un puesto (Solo Admin)
+      description: Elimina permanentemente un puesto del catálogo. Restringido únicamente a usuarios con rol 'admin'.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID único de MongoDB del puesto
+      responses:
+        '200':
+          description: Puesto eliminado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Puesto eliminado correctamente
+        '401':
+          description: No autenticado (sin token JWT)
+        '403':
+          description: Prohibido - El usuario tiene rol 'user' y no tiene permisos para eliminar
+        '404':
+          description: Puesto no encontrado
