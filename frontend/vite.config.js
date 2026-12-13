@@ -19,6 +19,25 @@ function extractValidOrigins(rawList) {
   return Array.from(new Set(origins));
 }
 
+function extractAllowedHosts(rawList) {
+  if (!rawList) return [];
+  const hosts = [];
+  for (const item of rawList.split(',')) {
+    const cleaned = item
+      .trim()
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/+$/, '');
+    if (!cleaned || cleaned === '*' || cleaned.toLowerCase() === 'all') {
+      continue;
+    }
+    const hostnameOnly = cleaned.split(':')[0].trim();
+    if (hostnameOnly) {
+      hosts.push(hostnameOnly);
+    }
+  }
+  return Array.from(new Set(hosts));
+}
+
 function injectProdCsp(env) {
   const connectOrigins = new Set([
     "'self'",
@@ -69,6 +88,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const devPort = Number.parseInt(env.VITE_DEV_PORT || '5173', 10) || 5173;
   const previewPort = Number.parseInt(env.VITE_PREVIEW_PORT || '4173', 10) || 4173;
+  const allowedHosts = extractAllowedHosts(env.VITE_ALLOWED_HOSTS);
 
   return {
     base: env.VITE_BASE_PATH || '/',
@@ -76,6 +96,7 @@ export default defineConfig(({ mode }) => {
     server: {
       host: '127.0.0.1',
       port: devPort,
+      allowedHosts,
       proxy: {
         '/api': {
           target: env.VITE_DEV_PROXY_TARGET || 'http://127.0.0.1:3000',
@@ -86,6 +107,7 @@ export default defineConfig(({ mode }) => {
     preview: {
       host: '127.0.0.1',
       port: previewPort,
+      allowedHosts,
     },
     test: {
       environment: 'node',
