@@ -112,12 +112,12 @@ components:
           example: Tacos al pastor con piña
         zona:
           type: string
-          enum: [Torreón, Gómez Palacio, Lerdo, Centro, Alameda]
+          enum: [Torreón, Gómez Palacio, Lerdo, Matamoros, San Pedro, Viesca, Saltillo]
           example: Torreón
         tipo:
           type: string
-          enum: [Tacos, Gorditas y Lonches, Botanas, Parrilla, Mariscos, Postres]
-          example: Tacos
+          enum: [Tacos y Antojitos, Desayunos y Almuerzos, Parrilla y Cortes, Mariscos, Botanas y Snacks, Postres y Nieves, Bebidas y Aguas Frescas]
+          example: Tacos y Antojitos
         horario:
           type: string
           example: 8:00 - 20:00
@@ -233,13 +233,13 @@ paths:
           name: zona
           schema:
             type: string
-            enum: [Torreón, Gómez Palacio, Lerdo, Centro, Alameda]
+            enum: [Torreón, Gómez Palacio, Lerdo, Matamoros, San Pedro, Viesca, Saltillo]
           description: Filtrar puestos por zona o municipio
         - in: query
           name: tipo
           schema:
             type: string
-            enum: [Tacos, Gorditas y Lonches, Botanas, Parrilla, Mariscos, Postres]
+            enum: [Tacos y Antojitos, Desayunos y Almuerzos, Parrilla y Cortes, Mariscos, Botanas y Snacks, Postres y Nieves, Bebidas y Aguas Frescas]
           description: Filtrar puestos por categoría gastronómica
         - in: query
           name: search
