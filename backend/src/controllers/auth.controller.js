@@ -14,7 +14,7 @@ export async function registrar(req, res, next) {
     try{
         const nombre = req.body.nombre;
         const username = req.body.username;
-        const email = req.body.email;
+        const email = req.body.email?.trim().toLowerCase();
         const password = req.body.password;
 
         if (!nombre || !username || !email || !password) {
@@ -63,7 +63,7 @@ export async function registrar(req, res, next) {
 
 export async function login(req, res, next) {
     try{
-        const email = req.body.email;
+        const email = req.body.email?.trim().toLowerCase();
         const password = req.body.password;
 
         if (!email || !password) {

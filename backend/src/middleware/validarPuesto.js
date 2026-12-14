@@ -1,4 +1,4 @@
-const ZONAS = ['Torreón', 'Gómez Palacio', 'Lerdo', 'Centro', 'Alameda', 'Plaza de Armas', 'Mercado Juárez'];
+const ZONAS = ['Av. Morelos', 'Colón', 'La Rosita', 'Paseo del Tecnológico', 'Alameda', 'Plaza de Armas', 'Mercado Juárez', 'Las Lomas'];
 const TIPOS = ['Tacos', 'Gorditas', 'Botanas', 'Mariscos', 'Postres', 'Lonches', 'Nieve', 'Quesadillas'];
 
 export function validarPuesto(req, res, next) {

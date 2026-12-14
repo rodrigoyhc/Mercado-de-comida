@@ -13,13 +13,6 @@ import { validarPuesto } from '../middleware/validarPuesto.js';
 
 const router = Router();
 
-router.post(
-    '/imagen/local',
-    verificarToken,
-    uploadImagenPuesto.single('imagen'),
-    subirImagenLocalPuesto
-);
-
 router.get('/', listar);
 router.post(
     '/imagen/local',
