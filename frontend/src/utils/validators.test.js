@@ -49,7 +49,7 @@ describe('validators', () => {
       nombre: 'Tacos Don Juan',
       platilloTipico: 'Tacos al pastor',
       zona: 'Torreón',
-      tipo: 'Tacos',
+      tipo: 'Tacos y Antojitos',
       descripcion: 'Preparados al momento',
       imagenUrl: 'https://ejemplo.com/tacos.jpg',
     });
@@ -58,11 +58,33 @@ describe('validators', () => {
 
     expect(
       validatePuestoForm({
-        nombre: 'Quesadillas Doña Mary',
-        platilloTipico: 'Quesadilla de rajas',
-        zona: 'Centro',
-        tipo: 'Quesadillas',
-        descripcion: 'Tortillas hechas a mano',
+        nombre: 'Pescadería Mazatlán',
+        platilloTipico: 'Camarones a la mexicana',
+        zona: 'Matamoros',
+        tipo: 'Mariscos',
+        descripcion: 'Mariscos frescos',
+        imagenUrl: '',
+      })
+    ).toEqual({});
+
+    expect(
+      validatePuestoForm({
+        nombre: 'Jugos y Licuados',
+        platilloTipico: 'Aguas frescas',
+        zona: 'Saltillo',
+        tipo: 'Bebidas y Aguas Frescas',
+        descripcion: 'Bebidas naturales',
+        imagenUrl: '',
+      })
+    ).toEqual({});
+
+    expect(
+      validatePuestoForm({
+        nombre: 'La Estancia',
+        platilloTipico: 'Desayunos norteños',
+        zona: 'San Pedro',
+        tipo: 'Desayunos y Almuerzos',
+        descripcion: 'Tradicional desde 1960',
         imagenUrl: '',
       })
     ).toEqual({});
@@ -71,22 +93,23 @@ describe('validators', () => {
       validatePuestoForm({
         nombre: 'Nevería La Plaza',
         platilloTipico: 'Nieve de garrafa',
-        zona: 'Alameda',
-        tipo: 'Nieve',
+        zona: 'Viesca',
+        tipo: 'Postres y Nieves',
         descripcion: 'Sabores naturales',
         imagenUrl: '',
       })
     ).toEqual({});
 
-    const removedType = validatePuestoForm({
-      nombre: 'Asador Norte',
-      platilloTipico: 'Corte',
-      zona: 'Torreón',
-      tipo: 'Parrilla',
-      descripcion: 'Al carbón',
+    const removedValues = validatePuestoForm({
+      nombre: 'Lonches El Centro',
+      platilloTipico: 'Lonche de adobada',
+      zona: 'Centro',
+      tipo: 'Tacos',
+      descripcion: 'En el centro',
       imagenUrl: '',
     });
-    expect(removedType.tipo).toBeDefined();
+    expect(removedValues.zona).toBeDefined();
+    expect(removedValues.tipo).toBeDefined();
   });
 
   it('valida formularios de login y registro', () => {

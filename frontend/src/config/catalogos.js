@@ -2,19 +2,20 @@ export const ZONAS = [
   'Torreón',
   'Gómez Palacio',
   'Lerdo',
-  'Centro',
-  'Alameda',
+  'Matamoros',
+  'San Pedro',
+  'Viesca',
+  'Saltillo',
 ];
 
 export const TIPOS = [
-  'Tacos',
-  'Gorditas',
-  'Botanas',
+  'Tacos y Antojitos',
+  'Desayunos y Almuerzos',
+  'Parrilla y Cortes',
   'Mariscos',
-  'Postres',
-  'Lonches',
-  'Nieve',
-  'Quesadillas',
+  'Botanas y Snacks',
+  'Postres y Nieves',
+  'Bebidas y Aguas Frescas',
 ];
 
 export const DEFAULT_HORARIO = 'No definido';

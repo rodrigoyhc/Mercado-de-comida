@@ -32,8 +32,8 @@ describe('puestoFormReducer', () => {
         nombre: 'Lonches El Centro',
         platilloTipico: 'Lonche de adobada',
         imagenUrl: 'https://ejemplo.com/lonche.jpg',
-        zona: 'Centro',
-        tipo: 'Lonches',
+        zona: 'Torreón',
+        tipo: 'Desayunos y Almuerzos',
         horario: 'No definido',
         descripcion: 'Tradicionales desde 1990',
       },
@@ -41,7 +41,7 @@ describe('puestoFormReducer', () => {
 
     expect(next.values.nombre).toBe('Lonches El Centro');
     expect(next.values.horario).toBe('');
-    expect(next.values.tipo).toBe('Lonches');
+    expect(next.values.tipo).toBe('Desayunos y Almuerzos');
   });
 
   it('maneja el ciclo SUBMIT_START -> SUBMIT_ERROR -> SUBMIT_SUCCESS', () => {

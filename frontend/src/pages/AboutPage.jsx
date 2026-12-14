@@ -19,9 +19,10 @@ export default function AboutPage() {
         <article className="about-tile">
           <h2>Zonas participantes</h2>
           <p>
-            Reunimos locales de Torreón, Gómez Palacio, Lerdo, Centro y
-            Alameda, abarcando tacos, gorditas, botanas, mariscos, postres,
-            lonches, nieve y quesadillas.
+            Reunimos locales de Torreón, Gómez Palacio, Lerdo, Matamoros, San
+            Pedro, Viesca y Saltillo, abarcando tacos y antojitos, desayunos y
+            almuerzos, parrilla y cortes, mariscos, botanas y snacks, postres y
+            nieves, así como bebidas y aguas frescas.
           </p>
         </article>
 
