@@ -95,7 +95,7 @@ async function runSeed() {
     },
     {
        nombre: 'Elotes Parisina',
-       platilloTipico: 'PLATILLO',
+       platilloTipico: 'Elote Preparado',
        zona: 'Torreón',
        tipo: 'Botanas y Snacks',                 
        horario: '',
